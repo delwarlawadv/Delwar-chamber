@@ -1,0 +1,64 @@
+DELWAR & ASSOCIATES — LAW CHAMBER MANAGEMENT
+প্রথম সংস্করণ | সেটআপ নির্দেশিকা (বাংলা)
+
+গুরুত্বপূর্ণ
+এটি একটি প্রস্তুত ওয়েব অ্যাপের সোর্স কোড। একাধিক ফোন/কম্পিউটার থেকে একই তথ্য ব্যবহার করতে অনলাইন ডেটাবেজ ও হোস্টিং সংযোগ করতে হবে। Supabase ও static hosting-এর Free Plan দিয়ে শুরু করা যায়; ফ্রি প্ল্যানের সীমা/শর্ত পরিবর্তিত হতে পারে।
+
+ধাপ ১ — Supabase প্রজেক্ট
+1. https://supabase.com এ গিয়ে বিনামূল্যে অ্যাকাউন্ট খুলুন।
+2. New project তৈরি করুন। Project name দিন Delwar Chamber। একটি শক্তিশালী database password সংরক্ষণ করুন।
+3. Project তৈরি হলে Project Settings → API (বা Data API/ API Keys) খুলুন। Project URL এবং anon/public key কপি করুন। কখনো service_role/secret key ওয়েবসাইটে বসাবেন না।
+
+ধাপ ২ — ডেটাবেজ তৈরি
+1. Supabase → SQL Editor → New query খুলুন।
+2. এই প্যাকেজের schema.sql ফাইলের সম্পূর্ণ SQL কপি করে Run করুন।
+3. Table Editor-এ profiles, cases, clients, hearings, transactions টেবিল তৈরি হয়েছে কি না দেখুন।
+
+ধাপ ৩ — প্রথম Admin অ্যাকাউন্ট
+1. Supabase → Authentication → Users → Add user থেকে নিজের ইমেইল ও শক্তিশালী পাসওয়ার্ড দিয়ে প্রথম user তৈরি করুন (email confirm প্রয়োজন হলে confirm করুন)।
+2. তৈরি হওয়া user-এর UUID কপি করুন।
+3. SQL Editor-এ নিচের SQL চালান; নিজের তথ্য বসান:
+   insert into public.profiles(id,email,full_name,role)
+   values ('YOUR-USER-UUID','your-email@example.com','Advocate Delwar Hossain','admin');
+4. এরপর অন্য সদস্যদের Authentication → Users → Add user থেকে আলাদা account তৈরি করুন এবং profiles-এ role দিন। Role: lawyer, junior, assistant, accountant।
+   উদাহরণ:
+   insert into public.profiles(id,email,full_name,role)
+   values ('MEMBER-UUID','junior@example.com','Junior Advocate','junior');
+
+ধাপ ৪ — অ্যাপ সংযোগ
+1. index.html একটি text/code editor-এ খুলুন।
+2. CONFIG অংশে Supabase URL ও anon key বসান:
+   const CONFIG={SUPABASE_URL:'আপনার Project URL',SUPABASE_ANON_KEY:'আপনার anon public key'};
+3. ফাইলটি সংরক্ষণ করুন।
+
+ধাপ ৫ — অনলাইনে প্রকাশ
+1. https://app.netlify.com অথবা https://vercel.com এ অ্যাকাউন্ট খুলুন।
+2. এই ফোল্ডারের index.html ফাইলটি static site হিসেবে deploy করুন (Netlify Drop দিয়েও শুরু করা যায়)।
+3. পাওয়া HTTPS লিংক চেম্বারের সদস্যদের দিন। iPhone-এ Safari → Share → Add to Home Screen করলে অ্যাপের মতো খুলবে।
+
+ব্যবহারকারীর অনুমতি
+- admin: সব মডিউল ও সদস্য ব্যবস্থাপনা
+- lawyer: মামলা, মক্কেল, শুনানি
+- junior: মামলা, মক্কেল, শুনানি
+- assistant: মামলা, মক্কেল, শুনানি
+- accountant: শুধু হিসাব
+
+প্রথম সংস্করণের সীমাবদ্ধতা
+- এই সংস্করণে ফাইল/PDF আপলোড, স্বয়ংক্রিয় SMS/WhatsApp, ইমেইল রিমাইন্ডার, পূর্ণ audit log, একাধিক চেম্বার, এবং উন্নত রিপোর্ট এখনো যোগ করা হয়নি।
+- মামলা/হিসাবের রেকর্ডে সম্পাদনা ও মুছে ফেলার জন্য UI এখনো সীমিত; ডেটাবেজ অনুমতি নীতি কার্যকর।
+- User তৈরি করা অ্যাডমিন Supabase Dashboard থেকে করবেন।
+- ইন্টারনেট ছাড়া বিভিন্ন ডিভাইসের মধ্যে ডেটা sync হবে না।
+
+নিরাপত্তা
+1. Supabase service_role/secret key কখনো index.html বা public repository-তে দেবেন না। শুধু anon/public key ব্যবহার করুন।
+2. বাস্তব ক্লায়েন্টের NID, ব্যক্তিগত সংবেদনশীল তথ্য বা গোপন নথি যোগ করার আগে নিরাপত্তা, ব্যাকআপ ও অ্যাক্সেস পরীক্ষা করুন।
+3. Supabase Free Plan-এ স্বয়ংক্রিয় ব্যাকআপ নাও থাকতে পারে। নিয়মিত SQL/data export করে আলাদা নিরাপদ স্থানে রাখুন।
+4. সব সদস্যের জন্য আলাদা login দিন; একই password ভাগাভাগি করবেন না।
+5. আইনজীবীর পেশাগত গোপনীয়তা রক্ষায় প্রয়োজনের অতিরিক্ত তথ্য রাখবেন না।
+
+সহায়তা
+এই প্যাকেজে index.html হলো অ্যাপ, schema.sql হলো ডেটাবেজ কাঠামো, এবং এই ফাইলটি সেটআপ নির্দেশিকা। অনলাইন deploy ও Supabase credential বসানো ব্যবহারকারীর নিজের অ্যাকাউন্টে করতে হবে।
+
+
+PWA / iPhone Home Screen:
+এই সংস্করণে manifest, app icon এবং service worker যুক্ত আছে। তবে iPhone-এ Add to Home Screen করার আগে HTTPS-সহ একটি পাবলিক ওয়েব ঠিকানায় ফাইলগুলো হোস্ট করতে হবে। Supabase URL ও anon key index.html-এর CONFIG-এ বসানো এবং schema.sql চালানোও আবশ্যক।
